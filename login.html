@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — Genius Academy NEET Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#0D1B2A;--teal:#0E7C7B;--teal-lt:#E6F4F4;--red:#C0392B;--red-lt:#FDECEC;--border:#E2E8F0;--bg:#F0F4F8;--white:#fff;--muted:#718096;--slate:#4A5568}
+    body{font-family:'Inter',sans-serif;background:var(--bg);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+    .brand{text-align:center;margin-bottom:32px}
+    .brand-icon{width:64px;height:64px;background:var(--navy);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-family:'DM Serif Display',serif;font-size:30px;color:#fff}
+    .brand-name{font-family:'DM Serif Display',serif;font-size:26px;color:var(--navy)}
+    .brand-sub{font-size:13px;color:var(--muted);margin-top:4px}
+    .card{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:32px 36px;width:100%;max-width:420px;box-shadow:0 4px 24px rgba(0,0,0,.06)}
+    .role-toggle{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:24px}
+    .role-btn{padding:10px;font-size:14px;font-weight:500;cursor:pointer;background:var(--bg);border:none;color:var(--muted);transition:all .15s}
+    .role-btn.active{background:var(--navy);color:#fff}
+    .form-group{margin-bottom:16px}
+    .form-group label{display:block;font-size:13px;font-weight:500;color:var(--slate);margin-bottom:6px}
+    .input-wrap{position:relative}
+    .input-wrap input{width:100%;padding:11px 14px 11px 14px;border:1px solid var(--border);border-radius:9px;font-size:14px;font-family:'Inter',sans-serif;background:var(--bg);color:var(--navy);transition:border .15s;padding-right:42px}
+    .input-wrap input:focus{outline:none;border-color:var(--teal);background:var(--white)}
+    .eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:16px}
+    .error-box{background:var(--red-lt);border:1px solid #FBBAB4;border-radius:8px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none}
+    .error-box.show{display:block}
+    .btn-login{width:100%;padding:12px;background:var(--teal);border:none;border-radius:9px;font-size:15px;font-weight:600;color:#fff;cursor:pointer;transition:background .15s}
+    .btn-login:hover{background:#0A6B6A}
+    .btn-login:disabled{background:#94A3B8;cursor:not-allowed}
+    .private-note{margin-top:18px;padding:12px 16px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;font-size:12px;color:#92400E;line-height:1.6;text-align:center}
+    .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+<div class="brand">
+  <div class="brand-icon">G</div>
+  <div class="brand-name">Genius Academy</div>
+  <div class="brand-sub">NEET Examination Portal</div>
+</div>
+<div class="card">
+  <div class="role-toggle">
+    <button class="role-btn active" id="role-student" onclick="setRole('student')">Student Login</button>
+    <button class="role-btn" id="role-admin" onclick="setRole('admin')">Admin Login</button>
+  </div>
+  <div class="error-box" id="err-box"></div>
+  <div class="form-group">
+    <label id="u-label">Student Username</label>
+    <div class="input-wrap">
+      <input type="text" id="username" placeholder="Enter your username" autocomplete="off" spellcheck="false"/>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Passkey</label>
+    <div class="input-wrap">
+      <input type="password" id="passkey" placeholder="Enter your passkey" autocomplete="off"/>
+      <button class="eye-btn" onclick="togglePass()" tabindex="-1">👁</button>
+    </div>
+  </div>
+  <button class="btn-login" id="login-btn" onclick="doLogin()">Login →</button>
+  <div class="private-note">🔒 This portal is private. Access is granted only to registered students of Genius Academy.</div>
+</div>
+
+<script type="module">
+  import { db } from './firebase-config.js';
+  import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  let currentRole = 'student';
+
+  // Check existing session
+  const sess = sessionStorage.getItem('ga_session');
+  if (sess) {
+    const s = JSON.parse(sess);
+    if (s.role === 'admin') window.location.href = 'admin.html';
+    else if (s.role === 'student') window.location.href = 'exam.html';
+  }
+
+  window.setRole = function(role) {
+    currentRole = role;
+    document.getElementById('role-student').classList.toggle('active', role==='student');
+    document.getElementById('role-admin').classList.toggle('active', role==='admin');
+    document.getElementById('u-label').textContent = role==='admin' ? 'Admin Username' : 'Student Username';
+    clearErr();
+  };
+
+  window.togglePass = function() {
+    const i = document.getElementById('passkey');
+    i.type = i.type==='password' ? 'text' : 'password';
+  };
+
+  function showErr(msg){ const b=document.getElementById('err-box'); b.textContent=msg; b.classList.add('show'); }
+  function clearErr(){ document.getElementById('err-box').classList.remove('show'); }
+
+  document.getElementById('passkey').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+  document.getElementById('username').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('passkey').focus(); });
+
+  // Simple hash (FNV-1a)
+  function hash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(16).padStart(8,'0');
+  }
+
+  window.doLogin = async function() {
+    clearErr();
+    const username = document.getElementById('username').value.trim().toLowerCase();
+    const passkey  = document.getElementById('passkey').value.trim();
+    if (!username || !passkey) { showErr('Please enter both username and passkey.'); return; }
+
+    const btn = document.getElementById('login-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Checking…';
+
+    try {
+      if (currentRole === 'admin') {
+        // Admin credentials stored in Firestore under config/admin
+        const ref = await getDoc(doc(db, 'config', 'admin'));
+        if (!ref.exists()) {
+          // First time — create default admin
+          const { setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+          await setDoc(doc(db, 'config', 'admin'), { passHash: hash('genius@admin2024') });
+          if (username !== 'admin' || hash(passkey) !== hash('genius@admin2024')) {
+            showErr('Invalid admin credentials.'); btn.disabled=false; btn.innerHTML='Login →'; return;
+          }
+        } else {
+          if (username !== 'admin' || hash(passkey) !== ref.data().passHash) {
+            showErr('Invalid admin credentials.'); btn.disabled=false; btn.innerHTML='Login →'; return;
+          }
+        }
+        sessionStorage.setItem('ga_session', JSON.stringify({ username:'admin', role:'admin', ts:Date.now() }));
+        window.location.href = 'admin.html';
+      } else {
+        // Student login — check Firestore
+        const ref = await getDoc(doc(db, 'students', username));
+        if (!ref.exists()) { showErr('Username not found.'); btn.disabled=false; btn.innerHTML='Login →'; return; }
+        const data = ref.data();
+        if (!data.active) { showErr('Your access has been disabled. Contact your instructor.'); btn.disabled=false; btn.innerHTML='Login →'; return; }
+        if (data.passHash !== hash(passkey)) { showErr('Incorrect passkey.'); btn.disabled=false; btn.innerHTML='Login →'; return; }
+        sessionStorage.setItem('ga_session', JSON.stringify({ username, role:'student', name:data.name, ts:Date.now() }));
+        window.location.href = 'exam.html';
+      }
+    } catch(e) {
+      showErr('Connection error. Check your internet and try again. (' + e.message + ')');
+      btn.disabled=false; btn.innerHTML='Login →';
+    }
+  };
+</script>
+</body>
+</html>

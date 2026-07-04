@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — Genius Academy NEET Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#0D1B2A;--teal:#0E7C7B;--teal-lt:#E6F4F4;--amber:#E9A825;--amber-lt:#FEF8E7;--red:#C0392B;--red-lt:#FDECEC;--green:#1A7F4B;--green-lt:#E8F6EE;--slate:#4A5568;--muted:#718096;--border:#E2E8F0;--bg:#F7F9FC;--white:#fff;--radius:10px}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh}
+    header{background:var(--navy);color:#fff;padding:0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo-icon{width:34px;height:34px;background:var(--teal);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:17px;color:#fff}
+    .logo-name{font-family:'DM Serif Display',serif;font-size:19px}
+    .logo-sub{font-size:11px;color:#94A3B8}
+    .badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:rgba(14,124,123,.25);color:#5ECFCE;letter-spacing:.5px;text-transform:uppercase}
+    .btn-logout{font-size:13px;padding:6px 14px;border-radius:8px;border:1px solid #334155;background:transparent;color:#94A3B8;cursor:pointer;transition:all .15s}
+    .btn-logout:hover{background:#1E293B;color:#fff}
+    .tab-nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:0}
+    .tab-btn{padding:16px 20px;font-size:14px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--muted);border-bottom:2px solid transparent;transition:all .15s;display:flex;align-items:center;gap:7px}
+    .tab-btn.active{color:var(--teal);border-bottom-color:var(--teal)}
+    .tab-btn:hover:not(.active){color:var(--navy)}
+    .tab-count{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--bg);color:var(--muted)}
+    .tab-btn.active .tab-count{background:var(--teal-lt);color:var(--teal)}
+    .panel{display:none;padding:24px 28px}.panel.active{display:block}
+    .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+    .stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px}
+    .stat-val{font-size:30px;font-weight:600}.stat-lbl{font-size:12px;color:var(--muted);margin-top:3px}
+    .btn{padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--navy);transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+    .btn:hover{background:var(--bg)}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    .btn-primary{background:var(--teal);border-color:var(--teal);color:#fff}.btn-primary:hover{background:#0A6B6A}
+    .btn-danger{background:var(--red-lt);border-color:#FBBAB4;color:var(--red)}
+    .btn-amber{background:var(--amber-lt);border-color:#F5D78A;color:#9A6A00}
+    .btn-sm{padding:5px 12px;font-size:12px}.btn-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-group{margin-bottom:0}
+    .form-group label{display:block;font-size:13px;font-weight:500;color:var(--slate);margin-bottom:5px}
+    .form-group input,.form-group select,.form-group textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:'Inter',sans-serif;background:var(--bg);color:var(--navy);transition:border .15s}
+    .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--teal);background:var(--white)}
+    .form-group textarea{min-height:68px;resize:vertical}
+    .card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+    .card+.card{margin-top:14px}
+    .student-table{width:100%;border-collapse:collapse}
+    .student-table th{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--border);text-align:left;background:var(--bg)}
+    .student-table td{padding:12px 14px;border-bottom:1px solid var(--border);font-size:14px;vertical-align:middle}
+    .student-table tr:last-child td{border-bottom:none}
+    .student-table tr:hover td{background:#FAFBFC}
+    .status-pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px}
+    .status-active{background:var(--green-lt);color:var(--green)}.status-inactive{background:var(--red-lt);color:var(--red)}
+    .actions-cell{display:flex;gap:6px;flex-wrap:wrap}
+    .q-grid{display:flex;flex-direction:column;gap:12px}
+    .q-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+    .q-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    .q-text{font-size:14px;line-height:1.6;color:var(--navy);margin:6px 0 10px}
+    .q-opts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+    .q-opt{font-size:13px;color:var(--muted)}.q-opt.correct{color:var(--green);font-weight:500}
+    .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+    .tag-Physics{background:#EEF2FF;color:#3730A3}.tag-Chemistry{background:var(--amber-lt);color:#9A6A00}
+    .tag-Botany{background:var(--green-lt);color:var(--green)}.tag-Zoology{background:#FDF2F8;color:#9D174D}
+    .tag-Easy{background:var(--green-lt);color:var(--green)}.tag-Medium{background:var(--amber-lt);color:#9A6A00}.tag-Hard{background:var(--red-lt);color:var(--red)}
+    .tags-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .launch-card{background:linear-gradient(135deg,var(--navy) 0%,#1A2F47 100%);border-radius:var(--radius);padding:26px 28px;color:#fff;margin-bottom:20px}
+    .launch-card h3{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:8px}
+    .launch-card p{font-size:13px;color:#94A3B8;margin-bottom:18px;line-height:1.6}
+    .cfg-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end}
+    .cfg-item label{font-size:12px;color:#94A3B8;display:block;margin-bottom:5px}
+    .cfg-item input,.cfg-item select{padding:8px 12px;border:1px solid #334155;border-radius:8px;background:#1E293B;color:#fff;font-size:14px;font-family:'Inter',sans-serif}
+    .cfg-item input{width:90px}
+    .btn-launch{background:var(--teal);border:none;color:#fff;padding:12px 28px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer;transition:background .15s;display:inline-flex;align-items:center;gap:8px}
+    .btn-launch:hover{background:#0A6B6A}
+    .result-row{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:10px}
+    .result-row-header{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+    .result-detail{display:none;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+    .result-detail.open{display:block}
+    .result-mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+    .rmi{background:var(--bg);border-radius:8px;padding:10px;text-align:center}
+    .rmi-val{font-size:20px;font-weight:600}.rmi-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+    .opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .opt-row{display:flex;align-items:center;gap:8px}
+    .opt-lbl{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .correct-row{display:flex;gap:8px}
+    .correct-btn{flex:1;padding:7px 0;border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:var(--bg);color:var(--muted);transition:all .15s}
+    .correct-btn.active{background:var(--green-lt);border-color:var(--green);color:var(--green)}
+    .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(13,27,42,.65);z-index:500;align-items:center;justify-content:center}
+    .modal-backdrop.show{display:flex}
+    .modal{background:var(--white);border-radius:14px;padding:28px 32px;width:100%;max-width:420px;box-shadow:0 8px 40px rgba(0,0,0,.2)}
+    .modal h3{font-size:17px;font-weight:600;margin-bottom:16px}.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+    .settings-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:16px}
+    .settings-card h3{font-size:15px;font-weight:600;margin-bottom:4px}
+    .settings-card p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.6}
+    .empty-state{text-align:center;padding:44px 20px;color:var(--muted)}
+    .empty-state p{font-size:14px;margin-top:10px}
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:500;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.25);transform:translateY(80px);opacity:0;transition:all .3s}
+    .toast.show{transform:translateY(0);opacity:1}
+    .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading-overlay{position:fixed;inset:0;background:rgba(247,249,252,.9);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:15px;color:var(--muted)}
+    .loading-spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite}
+  </style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <span>Connecting to database…</span>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">G</div>
+    <div><div class="logo-name">Genius Academy</div><div class="logo-sub">NEET Portal — Admin</div></div>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span class="badge">Admin</span>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('students')">👥 Students <span class="tab-count" id="tc-students">0</span></button>
+  <button class="tab-btn" onclick="switchTab('questions')">📋 Questions <span class="tab-count" id="tc-questions">0</span></button>
+  <button class="tab-btn" onclick="switchTab('launch')">🚀 Launch Exam</button>
+  <button class="tab-btn" onclick="switchTab('results')">📊 Results</button>
+  <button class="tab-btn" onclick="switchTab('settings')">⚙️ Settings</button>
+</nav>
+
+<!-- STUDENTS -->
+<div class="panel active" id="panel-students">
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-val" id="ss-total">—</div><div class="stat-lbl">Total students</div></div>
+    <div class="stat-card"><div class="stat-val" id="ss-active" style="color:var(--green)">—</div><div class="stat-lbl">Active</div></div>
+    <div class="stat-card"><div class="stat-val" id="ss-inactive" style="color:var(--red)">—</div><div class="stat-lbl">Disabled</div></div>
+    <div class="stat-card"><div class="stat-val" id="ss-appeared" style="color:var(--teal)">—</div><div class="stat-lbl">Appeared in exam</div></div>
+  </div>
+  <div class="card" style="margin-bottom:20px">
+    <div style="margin-bottom:16px">
+      <div style="font-size:16px;font-weight:600">Add new student</div>
+      <div style="font-size:13px;color:var(--muted);margin-top:2px">Each student gets a unique username and passkey to access the exam from any device.</div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Full name *</label><input type="text" id="s-name" placeholder="e.g. Arjun Sharma"/></div>
+      <div class="form-group"><label>Username * <span style="font-size:11px;color:var(--muted)">(unique, lowercase only)</span></label><input type="text" id="s-username" placeholder="e.g. arjun2024" autocomplete="off" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_.]/g,'')"/></div>
+      <div class="form-group"><label>Passkey * <span style="font-size:11px;color:var(--muted)">(student uses this to login)</span></label><input type="text" id="s-passkey" placeholder="e.g. neet@2024" autocomplete="off"/></div>
+      <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn btn-primary" style="width:100%" onclick="addStudent()" id="add-student-btn">+ Add Student</button></div>
+    </div>
+    <div style="margin-top:10px;font-size:12px;color:var(--muted)">💡 Students can log in from any device, any browser once added here.</div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="font-size:15px;font-weight:600" id="student-list-title">Registered Students</div>
+      <input type="text" id="student-search" placeholder="Search…" style="padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;width:200px" oninput="renderStudents()"/>
+    </div>
+    <div id="student-table-wrap"><div class="empty-state"><p>Loading students…</p></div></div>
+  </div>
+</div>
+
+<!-- QUESTIONS -->
+<div class="panel" id="panel-questions">
+  <div style="display:grid;grid-template-columns:380px 1fr;gap:20px">
+    <div>
+      <div class="card">
+        <div style="font-size:15px;font-weight:600;margin-bottom:16px" id="q-form-title">Add Question</div>
+        <div class="form-group" style="margin-bottom:12px"><label>Question text *</label><textarea id="q-text" placeholder="Enter the question…"></textarea></div>
+        <div class="row-2" style="margin-bottom:12px">
+          <div class="form-group"><label>Subject *</label><select id="q-subject"><option>Physics</option><option>Chemistry</option><option>Botany</option><option>Zoology</option></select></div>
+          <div class="form-group"><label>Difficulty</label><select id="q-diff"><option>Easy</option><option selected>Medium</option><option>Hard</option></select></div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>Options *</label>
+          <div class="opts-grid">
+            <div class="opt-row"><span class="opt-lbl">A</span><input type="text" id="opt-a" placeholder="Option A"/></div>
+            <div class="opt-row"><span class="opt-lbl">B</span><input type="text" id="opt-b" placeholder="Option B"/></div>
+            <div class="opt-row"><span class="opt-lbl">C</span><input type="text" id="opt-c" placeholder="Option C"/></div>
+            <div class="opt-row"><span class="opt-lbl">D</span><input type="text" id="opt-d" placeholder="Option D"/></div>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:12px">
+          <label>Correct answer *</label>
+          <div class="correct-row">
+            <button class="correct-btn" onclick="setCorrect(this,'A')">A</button>
+            <button class="correct-btn" onclick="setCorrect(this,'B')">B</button>
+            <button class="correct-btn" onclick="setCorrect(this,'C')">C</button>
+            <button class="correct-btn" onclick="setCorrect(this,'D')">D</button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px"><label>Explanation <span style="font-size:11px;color:var(--muted)">(optional)</span></label><textarea id="q-expl" placeholder="Why is this correct?" style="min-height:52px"></textarea></div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveQuestion()" id="q-save-btn"><span id="q-save-txt">Add to Bank</span></button>
+          <button class="btn" onclick="clearQForm()">Clear</button>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div style="font-size:15px;font-weight:600;margin-bottom:10px">Quick load</div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px">Load 10 sample questions across all 4 subjects to test the exam flow.</p>
+        <button class="btn btn-amber" onclick="loadSamples()" style="width:100%">Load sample questions</button>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <div style="font-size:15px;font-weight:600" id="q-list-title">Question Bank</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px" id="q-list-sub"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select id="q-filter-sub" onchange="renderQuestions()" style="font-size:13px;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--white)">
+            <option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Botany</option><option>Zoology</option>
+          </select>
+          <button class="btn btn-sm btn-danger" onclick="clearAllQuestions()" id="clear-qs-btn" style="display:none">Clear all</button>
+        </div>
+      </div>
+      <div class="q-grid" id="q-grid"><div class="empty-state"><p>Loading questions…</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- LAUNCH -->
+<div class="panel" id="panel-launch">
+  <div style="max-width:860px">
+    <div class="launch-card">
+      <h3>🚀 Launch a proctored exam</h3>
+      <p>Configure the test parameters, then open the exam. Students log in with their credentials from any device.</p>
+      <div class="cfg-row">
+        <div class="cfg-item"><label>Questions</label><input type="number" id="cfg-count" value="10" min="1" max="180"/></div>
+        <div class="cfg-item"><label>Duration (min)</label><input type="number" id="cfg-time" value="20" min="1" max="200"/></div>
+        <div class="cfg-item"><label>Subject filter</label><select id="cfg-subject"><option value="">All subjects</option><option>Physics</option><option>Chemistry</option><option>Botany</option><option>Zoology</option></select></div>
+        <div class="cfg-item"><label>Marking scheme</label><select id="cfg-marking"><option value="neet">NEET (+4 / −1)</option><option value="simple">Simple (+1 / 0)</option></select></div>
+      </div>
+      <button class="btn-launch" onclick="launchExam()">▶ Open Exam Window</button>
+    </div>
+    <div class="card">
+      <div style="font-size:15px;font-weight:600;margin-bottom:12px">Proctoring active</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div style="padding:12px;background:var(--green-lt);border-radius:8px;font-size:13px;color:var(--green)">✓ Tab-switch detection — 2 warnings then auto-submit</div>
+        <div style="padding:12px;background:var(--green-lt);border-radius:8px;font-size:13px;color:var(--green)">✓ Copy-paste & right-click disabled</div>
+        <div style="padding:12px;background:var(--green-lt);border-radius:8px;font-size:13px;color:var(--green)">✓ Login required — works from any laptop</div>
+        <div style="padding:12px;background:var(--green-lt);border-radius:8px;font-size:13px;color:var(--green)">✓ Results saved to cloud database</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="panel" id="panel-results">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div><div style="font-size:16px;font-weight:600">Student Results</div><div style="font-size:13px;color:var(--muted);margin-top:2px">All results saved from the cloud database.</div></div>
+    <button class="btn" onclick="loadResults()">↻ Refresh</button>
+  </div>
+  <div id="results-list"><div class="empty-state"><p>Loading results…</p></div></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="panel" id="panel-settings">
+  <div style="max-width:520px">
+    <div class="settings-card">
+      <h3>Change admin password</h3>
+      <p>Default is <code>genius@admin2024</code> — change it immediately.</p>
+      <div class="form-group" style="margin-bottom:10px"><label>Current password</label><input type="password" id="old-pass" placeholder="Current password"/></div>
+      <div class="form-group" style="margin-bottom:10px"><label>New password</label><input type="password" id="new-pass" placeholder="New password (min 8 chars)"/></div>
+      <div class="form-group" style="margin-bottom:14px"><label>Confirm new password</label><input type="password" id="confirm-pass" placeholder="Repeat new password"/></div>
+      <button class="btn btn-primary" onclick="changePassword()">Update password</button>
+    </div>
+    <div class="settings-card">
+      <h3>How students access the exam</h3>
+      <p style="margin-bottom:8px">Host this portal on <strong>GitHub Pages</strong> (free). Then share the link with students. They log in from any laptop, any browser.</p>
+      <div style="background:var(--bg);border-radius:8px;padding:12px;font-size:13px;color:var(--slate);line-height:1.8">
+        Your link will look like:<br/>
+        <code>https://yourusername.github.io/neet-portal/login.html</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reset passkey modal -->
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal">
+    <h3>Reset passkey</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">New passkey for <strong id="reset-student-name"></strong></p>
+    <div class="form-group" style="margin-bottom:4px"><label>New passkey</label><input type="text" id="reset-passkey-input" placeholder="New passkey"/></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('reset-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="doResetPasskey()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { db } from './firebase-config.js';
+  import {
+    collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, query, orderBy, where
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ── Auth guard ──
+  const sess = sessionStorage.getItem('ga_session');
+  if (!sess || JSON.parse(sess).role !== 'admin') { window.location.href = 'login.html'; }
+
+  function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(16).padStart(8,'0');}
+
+  let allStudents = [];
+  let allQuestions = [];
+  let qCorrectChoice = '';
+  let qEditId = null;
+  let resetTarget = '';
+
+  // ── Init ──
+  async function init() {
+    try {
+      await loadStudents();
+      await loadQuestions();
+      document.getElementById('loading-overlay').style.display = 'none';
+    } catch(e) {
+      document.getElementById('loading-overlay').innerHTML = `<div style="color:#C0392B;text-align:center;padding:20px"><b>Database connection failed</b><br/><small>${e.message}</small><br/><br/>Check your firebase-config.js file.</div>`;
+    }
+  }
+  init();
+
+  // ── Utilities ──
+  function toast(msg){ const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800); }
+  function openModal(id){ document.getElementById(id).classList.add('show'); }
+  function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+  window.closeModal = closeModal;
+
+  window.switchTab = function(name) {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    const tabs=['students','questions','launch','results','settings'];
+    document.querySelectorAll('.tab-btn')[tabs.indexOf(name)].classList.add('active');
+    document.getElementById('panel-'+name).classList.add('active');
+    if (name==='results') loadResults();
+  };
+
+  window.logout = function() { sessionStorage.clear(); window.location.href='login.html'; };
+
+  // ════ STUDENTS ════
+  async function loadStudents() {
+    const snap = await getDocs(collection(db,'students'));
+    allStudents = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderStudents();
+  }
+
+  window.renderStudents = function() {
+    const search = (document.getElementById('student-search').value||'').toLowerCase();
+    const filtered = allStudents.filter(s=>!search||s.id.includes(search)||s.name.toLowerCase().includes(search));
+    const active = allStudents.filter(s=>s.active).length;
+    const appeared = allStudents.filter(s=>s.examCount>0).length;
+    document.getElementById('ss-total').textContent = allStudents.length;
+    document.getElementById('ss-active').textContent = active;
+    document.getElementById('ss-inactive').textContent = allStudents.length-active;
+    document.getElementById('ss-appeared').textContent = appeared;
+    document.getElementById('tc-students').textContent = allStudents.length;
+    const wrap = document.getElementById('student-table-wrap');
+    if (!filtered.length) { wrap.innerHTML=`<div class="empty-state"><p>${allStudents.length?'No match.':'No students yet.'}</p></div>`; return; }
+    wrap.innerHTML=`<table class="student-table"><thead><tr><th>#</th><th>Name</th><th>Username</th><th>Status</th><th>Exams taken</th><th>Last score</th><th>Actions</th></tr></thead><tbody>
+      ${filtered.map((s,i)=>`<tr>
+        <td style="color:var(--muted)">${i+1}</td>
+        <td style="font-weight:500">${s.name}</td>
+        <td><code style="font-size:13px;background:var(--bg);padding:2px 7px;border-radius:5px">${s.id}</code></td>
+        <td><span class="status-pill ${s.active?'status-active':'status-inactive'}">${s.active?'Active':'Disabled'}</span></td>
+        <td style="color:var(--muted)">${s.examCount||0}</td>
+        <td>${s.lastScore!==undefined?`<strong>${s.lastScore}</strong>/<span style="color:var(--muted)">${s.lastMaxScore}</span>`:'—'}</td>
+        <td><div class="actions-cell">
+          <button class="btn btn-sm" onclick="window._openReset('${s.id}','${s.name.replace(/'/g,"\\'")}')">Reset passkey</button>
+          <button class="btn btn-sm ${s.active?'btn-amber':'btn-primary'}" onclick="window._toggleStudent('${s.id}')">${s.active?'Disable':'Enable'}</button>
+          <button class="btn btn-sm btn-danger" onclick="window._removeStudent('${s.id}')">Remove</button>
+        </div></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  };
+
+  window.addStudent = async function() {
+    const name=document.getElementById('s-name').value.trim();
+    const uid=document.getElementById('s-username').value.trim().toLowerCase();
+    const pass=document.getElementById('s-passkey').value.trim();
+    if(!name||!uid||!pass){toast('⚠ Fill all fields.');return;}
+    if(allStudents.find(s=>s.id===uid)){toast('⚠ Username already exists.');return;}
+    const btn=document.getElementById('add-student-btn');
+    btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Adding…';
+    try{
+      await setDoc(doc(db,'students',uid),{name,passHash:hash(pass),active:true,examCount:0,createdAt:Date.now()});
+      allStudents.push({id:uid,name,passHash:hash(pass),active:true,examCount:0});
+      document.getElementById('s-name').value='';document.getElementById('s-username').value='';document.getElementById('s-passkey').value='';
+      renderStudents();toast('✓ Student "'+uid+'" added — they can now log in from any device');
+    }catch(e){toast('⚠ Error: '+e.message);}
+    btn.disabled=false;btn.innerHTML='+ Add Student';
+  };
+
+  window._toggleStudent = async function(uid) {
+    const s=allStudents.find(x=>x.id===uid);if(!s)return;
+    await updateDoc(doc(db,'students',uid),{active:!s.active});
+    s.active=!s.active;renderStudents();toast('✓ Status updated');
+  };
+
+  window._removeStudent = async function(uid) {
+    if(!confirm(`Remove student "${uid}"?`))return;
+    await deleteDoc(doc(db,'students',uid));
+    allStudents=allStudents.filter(s=>s.id!==uid);renderStudents();toast('Student removed');
+  };
+
+  window._openReset = function(uid,name) {
+    resetTarget=uid;
+    document.getElementById('reset-student-name').textContent=name+' ('+uid+')';
+    document.getElementById('reset-passkey-input').value='';
+    openModal('reset-modal');
+  };
+
+  window.doResetPasskey = async function() {
+    const np=document.getElementById('reset-passkey-input').value.trim();
+    if(!np){toast('⚠ Enter a new passkey');return;}
+    await updateDoc(doc(db,'students',resetTarget),{passHash:hash(np)});
+    closeModal('reset-modal');toast('✓ Passkey reset for '+resetTarget);
+  };
+
+  // ════ QUESTIONS ════
+  async function loadQuestions() {
+    const snap = await getDocs(collection(db,'questions'));
+    allQuestions = snap.docs.map(d=>({id:d.id,...d.data()}));
+    renderQuestions();
+  }
+
+  window.setCorrect = function(btn,val){
+    qCorrectChoice=val;
+    document.querySelectorAll('.correct-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  };
+
+  window.clearQForm = function(){
+    ['q-text','opt-a','opt-b','opt-c','opt-d','q-expl'].forEach(id=>document.getElementById(id).value='');
+    document.querySelectorAll('.correct-btn').forEach(b=>b.classList.remove('active'));
+    qCorrectChoice='';qEditId=null;
+    document.getElementById('q-form-title').textContent='Add Question';
+    document.getElementById('q-save-txt').textContent='Add to Bank';
+  };
+
+  window.saveQuestion = async function(){
+    const text=document.getElementById('q-text').value.trim();
+    const opts={A:document.getElementById('opt-a').value.trim(),B:document.getElementById('opt-b').value.trim(),C:document.getElementById('opt-c').value.trim(),D:document.getElementById('opt-d').value.trim()};
+    if(!text||!opts.A||!opts.B||!opts.C||!opts.D||!qCorrectChoice){toast('⚠ Fill all fields and select correct answer.');return;}
+    const btn=document.getElementById('q-save-btn');btn.disabled=true;
+    const q={text,subject:document.getElementById('q-subject').value,difficulty:document.getElementById('q-diff').value,options:opts,correct:qCorrectChoice,explanation:document.getElementById('q-expl').value.trim()};
+    try{
+      if(qEditId){
+        await updateDoc(doc(db,'questions',qEditId),q);
+        const idx=allQuestions.findIndex(x=>x.id===qEditId);
+        if(idx>=0)allQuestions[idx]={id:qEditId,...q};
+        toast('✓ Question updated');
+      }else{
+        const ref=await addDoc(collection(db,'questions'),q);
+        allQuestions.push({id:ref.id,...q});
+        toast('✓ Question added');
+      }
+      window.clearQForm();renderQuestions();
+    }catch(e){toast('⚠ Error: '+e.message);}
+    btn.disabled=false;
+  };
+
+  window.editQuestion = function(id){
+    const q=allQuestions.find(x=>x.id===id);if(!q)return;
+    qEditId=id;
+    document.getElementById('q-text').value=q.text;
+    document.getElementById('q-subject').value=q.subject;
+    document.getElementById('q-diff').value=q.difficulty;
+    document.getElementById('opt-a').value=q.options.A;document.getElementById('opt-b').value=q.options.B;
+    document.getElementById('opt-c').value=q.options.C;document.getElementById('opt-d').value=q.options.D;
+    document.getElementById('q-expl').value=q.explanation||'';
+    qCorrectChoice=q.correct;
+    document.querySelectorAll('.correct-btn').forEach(b=>b.classList.toggle('active',b.textContent.trim()===q.correct));
+    document.getElementById('q-form-title').textContent='Edit Question';
+    document.getElementById('q-save-txt').textContent='Save Changes';
+    document.getElementById('panel-questions').scrollTo({top:0,behavior:'smooth'});
+  };
+
+  window.deleteQuestion = async function(id){
+    if(!confirm('Delete this question?'))return;
+    await deleteDoc(doc(db,'questions',id));
+    allQuestions=allQuestions.filter(q=>q.id!==id);
+    renderQuestions();toast('Question deleted');
+  };
+
+  window.clearAllQuestions = async function(){
+    if(!confirm('Delete ALL questions?'))return;
+    await Promise.all(allQuestions.map(q=>deleteDoc(doc(db,'questions',q.id))));
+    allQuestions=[];renderQuestions();toast('Bank cleared');
+  };
+
+  window.renderQuestions = function(){
+    const filter=document.getElementById('q-filter-sub').value;
+    const shown=filter?allQuestions.filter(q=>q.subject===filter):allQuestions;
+    document.getElementById('tc-questions').textContent=allQuestions.length;
+    document.getElementById('q-list-title').textContent=`Question Bank (${allQuestions.length})`;
+    document.getElementById('q-list-sub').textContent=filter?`Showing ${shown.length} of ${allQuestions.length}`:'';
+    document.getElementById('clear-qs-btn').style.display=allQuestions.length?'':'none';
+    const grid=document.getElementById('q-grid');
+    if(!shown.length){grid.innerHTML=`<div class="empty-state"><p>${allQuestions.length?'No questions for this filter.':'No questions yet.'}</p></div>`;return;}
+    grid.innerHTML=shown.map(q=>`<div class="q-card">
+      <div class="q-card-top">
+        <div style="flex:1"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">ID: ${q.id.slice(0,8)}</div><div class="q-text">${q.text}</div></div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+          <div class="tags-row"><span class="tag tag-${q.subject}">${q.subject}</span><span class="tag tag-${q.difficulty}">${q.difficulty}</span></div>
+          <div style="display:flex;gap:6px"><button class="btn btn-sm" onclick="editQuestion('${q.id}')">Edit</button><button class="btn btn-sm btn-danger" onclick="deleteQuestion('${q.id}')">Delete</button></div>
+        </div>
+      </div>
+      <div class="q-opts">${['A','B','C','D'].map(k=>`<div class="q-opt${q.correct===k?' correct':''}">${k}. ${q.options[k]}${q.correct===k?' ✓':''}</div>`).join('')}</div>
+      ${q.explanation?`<div style="margin-top:8px;padding:8px 10px;background:var(--green-lt);border-left:3px solid var(--green);border-radius:4px;font-size:12px;color:var(--green)">💡 ${q.explanation}</div>`:''}
+    </div>`).join('');
+  };
+
+  // ════ LAUNCH ════
+  window.launchExam = function(){
+    if(!allQuestions.length){toast('⚠ Add questions first!');return;}
+    const subj=document.getElementById('cfg-subject').value;
+    let pool=subj?allQuestions.filter(q=>q.subject===subj):[...allQuestions];
+    if(!pool.length){toast('⚠ No questions for that subject.');return;}
+    const count=Math.min(parseInt(document.getElementById('cfg-count').value)||10,pool.length);
+    pool=pool.sort(()=>Math.random()-.5).slice(0,count);
+    sessionStorage.setItem('ga_exam_payload',JSON.stringify({questions:pool,duration:parseInt(document.getElementById('cfg-time').value)*60,scheme:document.getElementById('cfg-marking').value}));
+    window.open('exam.html','_blank','width=1280,height=800,menubar=no,toolbar=no,location=no,status=no');
+  };
+
+  // ════ RESULTS ════
+  window.loadResults = async function(){
+    document.getElementById('results-list').innerHTML='<div class="empty-state"><p>Loading…</p></div>';
+    try{
+      const snap=await getDocs(collection(db,'results'));
+      const results=snap.docs.map(d=>({id:d.id,...d.data()}));
+      if(!results.length){document.getElementById('results-list').innerHTML='<div class="empty-state"><p>No results yet.</p></div>';return;}
+      // Group by student
+      const byStudent={};
+      results.forEach(r=>{if(!byStudent[r.username])byStudent[r.username]=[];byStudent[r.username].push(r);});
+      document.getElementById('results-list').innerHTML=Object.entries(byStudent).map(([uid,attempts])=>{
+        const best=Math.max(...attempts.map(a=>a.score));
+        return`<div class="result-row">
+          <div class="result-row-header" onclick="this.nextElementSibling.classList.toggle('open')">
+            <div><span style="font-weight:600">${attempts[0].studentName||uid}</span><code style="font-size:12px;color:var(--muted);margin-left:8px">${uid}</code></div>
+            <div style="display:flex;gap:16px;align-items:center"><span style="font-size:13px;color:var(--muted)">${attempts.length} attempt${attempts.length>1?'s':''}</span><span>Best: <strong>${best}</strong></span><span style="color:var(--muted)">▾</span></div>
+          </div>
+          <div class="result-detail">
+            ${attempts.sort((a,b)=>b.ts-a.ts).map((r,i)=>`
+              <div style="margin-bottom:12px;padding:12px;background:var(--bg);border-radius:8px">
+                <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="font-size:13px;font-weight:600">Attempt ${i+1}</span><span style="font-size:12px;color:var(--muted)">${new Date(r.ts).toLocaleString('en-IN')}</span></div>
+                <div class="result-mini-grid">
+                  <div class="rmi"><div class="rmi-val">${r.score}<span style="font-size:13px;color:var(--muted)">/${r.maxScore}</span></div><div class="rmi-lbl">Score</div></div>
+                  <div class="rmi"><div class="rmi-val" style="color:var(--green)">${r.correct}</div><div class="rmi-lbl">Correct</div></div>
+                  <div class="rmi"><div class="rmi-val" style="color:var(--red)">${r.wrong}</div><div class="rmi-lbl">Wrong</div></div>
+                  <div class="rmi"><div class="rmi-val" style="color:var(--muted)">${r.skip}</div><div class="rmi-lbl">Skipped</div></div>
+                </div>
+                ${r.tabWarnings?`<div style="font-size:12px;color:var(--red)">⚠ ${r.tabWarnings} tab-switch warning${r.tabWarnings>1?'s':''}</div>`:''}
+              </div>`).join('')}
+          </div>
+        </div>`;
+      }).join('');
+    }catch(e){document.getElementById('results-list').innerHTML=`<div class="empty-state"><p>Error loading results: ${e.message}</p></div>`;}
+  };
+
+  // ════ SETTINGS ════
+  window.changePassword = async function(){
+    const op=document.getElementById('old-pass').value;
+    const np=document.getElementById('new-pass').value;
+    const cp=document.getElementById('confirm-pass').value;
+    if(!op||!np||!cp){toast('⚠ Fill all fields.');return;}
+    if(np.length<8){toast('⚠ Min 8 characters.');return;}
+    if(np!==cp){toast('⚠ Passwords do not match.');return;}
+    const ref=await getDoc(doc(db,'config','admin'));
+    if(!ref.exists()||ref.data().passHash!==hash(op)){toast('⚠ Current password incorrect.');return;}
+    await updateDoc(doc(db,'config','admin'),{passHash:hash(np)});
+    ['old-pass','new-pass','confirm-pass'].forEach(id=>document.getElementById(id).value='');
+    toast('✓ Admin password updated');
+  };
+
+  window.loadSamples = async function(){
+    const samples=[
+      {text:'Which organelle is the powerhouse of the cell?',subject:'Zoology',difficulty:'Easy',options:{A:'Nucleus',B:'Mitochondria',C:'Ribosome',D:'Golgi apparatus'},correct:'B',explanation:'Mitochondria produce ATP through cellular respiration.'},
+      {text:'pH of a neutral solution at 25°C:',subject:'Chemistry',difficulty:'Easy',options:{A:'0',B:'6',C:'7',D:'14'},correct:'C',explanation:'[H⁺]=[OH⁻]=10⁻⁷ M → pH=7.'},
+      {text:'Gas pressure inversely proportional to volume at constant T — which law?',subject:'Physics',difficulty:'Medium',options:{A:'Charles\'s law',B:'Boyle\'s law',C:'Gay-Lussac\'s law',D:'Avogadro\'s law'},correct:'B',explanation:'Boyle\'s law: PV = constant.'},
+      {text:'Light reactions of photosynthesis occur in:',subject:'Botany',difficulty:'Easy',options:{A:'Stroma',B:'Outer membrane',C:'Thylakoid membranes',D:'Vacuole'},correct:'C',explanation:'Light reactions on thylakoid membranes; Calvin cycle in stroma.'},
+      {text:'SI unit of electric charge:',subject:'Physics',difficulty:'Easy',options:{A:'Ampere',B:'Volt',C:'Watt',D:'Coulomb'},correct:'D',explanation:'Coulomb = charge by 1 A in 1 s.'},
+      {text:'Which base is NOT in DNA?',subject:'Zoology',difficulty:'Medium',options:{A:'Adenine',B:'Uracil',C:'Guanine',D:'Thymine'},correct:'B',explanation:'Uracil only in RNA.'},
+      {text:'IUPAC name of CH₃CHO:',subject:'Chemistry',difficulty:'Medium',options:{A:'Methanal',B:'Ethanal',C:'Propanal',D:'Propanone'},correct:'B',explanation:'2C + aldehyde = Ethanal.'},
+      {text:'Xerophytes are adapted to:',subject:'Botany',difficulty:'Medium',options:{A:'Aquatic habitats',B:'Shaded floors',C:'Arid/dry conditions',D:'High-altitude cold'},correct:'C',explanation:'Thick cuticle + sunken stomata.'},
+      {text:'Universal blood donor group:',subject:'Zoology',difficulty:'Easy',options:{A:'AB+',B:'O−',C:'A+',D:'B−'},correct:'B',explanation:'O− lacks A, B, Rh antigens.'},
+      {text:'Quantum number determining orbital shape:',subject:'Chemistry',difficulty:'Hard',options:{A:'Principal (n)',B:'Azimuthal (l)',C:'Magnetic (m)',D:'Spin (s)'},correct:'B',explanation:'Azimuthal l → shape (s,p,d,f).'},
+    ];
+    let added=0;
+    for(const s of samples){
+      const exists=allQuestions.find(q=>q.text===s.text);
+      if(!exists){const ref=await addDoc(collection(db,'questions'),s);allQuestions.push({id:ref.id,...s});added++;}
+    }
+    renderQuestions();toast(`✓ ${added} sample questions loaded`);
+  };
+</script>
+</body>
+</html>

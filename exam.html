@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEET Exam — Genius Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{--navy:#0D1B2A;--teal:#0E7C7B;--teal-lt:#E6F4F4;--amber:#E9A825;--amber-lt:#FEF8E7;--red:#C0392B;--red-lt:#FDECEC;--green:#1A7F4B;--green-lt:#E8F6EE;--slate:#4A5568;--muted:#718096;--border:#E2E8F0;--bg:#F7F9FC;--white:#fff}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;user-select:none;-webkit-user-select:none}
+    header{background:var(--navy);color:#fff;padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+    .logo-text{font-family:'DM Serif Display',serif;font-size:18px}.logo-sub{font-size:11px;color:#94A3B8;margin-top:1px}
+    .timer-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:5px 16px;text-align:center}
+    .timer-lbl{font-size:10px;color:#94A3B8;letter-spacing:.5px;text-transform:uppercase}
+    .timer-val{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:2px}
+    .timer-val.warn{color:#FFC947}.timer-val.danger{color:#FF6B6B;animation:pulse 1s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+    .warn-chip{background:#7F1D1D;color:#FCA5A5;font-size:12px;font-weight:600;padding:4px 12px;border-radius:8px;display:none}
+    .warn-chip.show{display:block}
+    .exam-wrap{display:grid;grid-template-columns:1fr 272px;gap:18px;padding:18px;max-width:1300px;margin:0 auto}
+    .q-panel{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:28px 30px}
+    .q-meta{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+    .q-counter{font-size:13px;color:var(--muted)}
+    .subj-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px}
+    .st-Physics{background:#EEF2FF;color:#3730A3}.st-Chemistry{background:var(--amber-lt);color:#9A6A00}
+    .st-Botany{background:var(--green-lt);color:var(--green)}.st-Zoology{background:#FDF2F8;color:#9D174D}
+    .q-text{font-size:17px;line-height:1.7;margin-bottom:22px}
+    .options{display:flex;flex-direction:column;gap:10px}
+    .option{display:flex;align-items:center;gap:14px;padding:12px 16px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;transition:all .15s;background:var(--white)}
+    .option:hover{border-color:var(--teal);background:var(--teal-lt)}
+    .option.selected{border-color:var(--teal);background:var(--teal-lt)}
+    .option.correct{border-color:var(--green);background:var(--green-lt)}
+    .option.wrong{border-color:var(--red);background:var(--red-lt)}
+    .opt-bubble{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--muted);flex-shrink:0;transition:all .15s}
+    .option.selected .opt-bubble{background:var(--teal);border-color:var(--teal);color:#fff}
+    .option.correct .opt-bubble{background:var(--green);border-color:var(--green);color:#fff}
+    .option.wrong .opt-bubble{background:var(--red);border-color:var(--red);color:#fff}
+    .opt-text{font-size:15px}
+    .q-footer{display:flex;gap:8px;align-items:center;margin-top:24px;padding-top:18px;border-top:1px solid var(--border);flex-wrap:wrap}
+    .btn{padding:9px 18px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--navy);transition:all .15s;display:inline-flex;align-items:center;gap:6px}
+    .btn:hover{background:var(--bg)}
+    .btn-amber{background:var(--amber-lt);border-color:#F5D78A;color:#9A6A00}
+    .btn-amber.active{background:var(--amber);border-color:var(--amber);color:#fff}
+    .btn-red{background:var(--red);border-color:var(--red);color:#fff}.btn-red:hover{background:#A93226}
+    .btn-teal{background:var(--teal);border-color:var(--teal);color:#fff}.btn-teal:hover{background:#0A6B6A}
+    .sidebar{display:flex;flex-direction:column;gap:14px}
+    .side-card{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px}
+    .side-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:10px}
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .mini-stat{background:var(--bg);border-radius:8px;padding:8px 10px;text-align:center}
+    .mini-val{font-size:20px;font-weight:600}.mini-lbl{font-size:11px;color:var(--muted);margin-top:1px}
+    .legend{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+    .leg-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+    .leg-dot{width:14px;height:14px;border-radius:3px;flex-shrink:0}
+    .nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+    .nav-btn{height:32px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:var(--muted);transition:all .12s}
+    .nav-btn.current{border-color:var(--teal);background:var(--teal-lt);color:var(--teal)}
+    .nav-btn.answered{background:var(--teal);border-color:var(--teal);color:#fff}
+    .nav-btn.marked{background:var(--amber);border-color:var(--amber);color:#fff}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(13,27,42,.92);z-index:1000;align-items:center;justify-content:center}
+    .overlay.show{display:flex}
+    .overlay-box{background:var(--white);border-radius:14px;padding:34px 40px;max-width:450px;width:90%;text-align:center}
+    .ov-icon{font-size:46px;margin-bottom:10px}.ov-title{font-size:20px;font-weight:700;color:var(--red);margin-bottom:8px}
+    .ov-msg{font-size:14px;color:var(--slate);line-height:1.6;margin-bottom:8px}
+    .ov-warn{font-size:13px;color:var(--red);font-weight:600;margin-bottom:18px}
+    .btn-return{background:var(--teal);border:none;color:#fff;padding:11px 28px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+    .confirm-overlay{display:none;position:fixed;inset:0;background:rgba(13,27,42,.75);z-index:900;align-items:center;justify-content:center}
+    .confirm-overlay.show{display:flex}
+    .confirm-box{background:var(--white);border-radius:14px;padding:30px 34px;max-width:400px;width:90%;text-align:center}
+    .confirm-box h2{font-size:18px;font-weight:600;margin-bottom:8px}
+    .confirm-box p{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:20px}
+    #results-page{display:none;max-width:880px;margin:0 auto;padding:24px 20px}
+    .result-hero{background:var(--navy);border-radius:14px;padding:32px;color:#fff;text-align:center;margin-bottom:18px}
+    .result-hero h2{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:4px}
+    .score-big{font-size:68px;font-weight:700;line-height:1;margin:12px 0 4px}
+    .score-sub{font-size:14px;color:#94A3B8}
+    .r-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+    .r-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center}
+    .r-card.c{border-top:3px solid var(--green)}.r-card.w{border-top:3px solid var(--red)}.r-card.s{border-top:3px solid var(--muted)}
+    .r-val{font-size:32px;font-weight:700}.r-card.c .r-val{color:var(--green)}.r-card.w .r-val{color:var(--red)}
+    .r-lbl{font-size:13px;color:var(--muted);margin-top:3px}
+    .review-section{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:18px 22px}
+    .review-section h3{font-size:15px;font-weight:600;margin-bottom:14px}
+    .rev-item{padding:14px 0;border-bottom:1px solid var(--border)}.rev-item:last-child{border-bottom:none}
+    .rev-status{font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 10px;border-radius:99px;display:inline-block;margin-bottom:7px}
+    .rs-c{background:var(--green-lt);color:var(--green)}.rs-w{background:var(--red-lt);color:var(--red)}.rs-s{background:var(--bg);color:var(--muted)}
+    .rev-q{font-size:14px;font-weight:500;margin-bottom:8px;line-height:1.6}
+    .rev-opts{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+    .rev-opt{font-size:13px;color:var(--muted)}.rev-opt.correct{color:var(--green);font-weight:600}.rev-opt.wrong-u{color:var(--red);text-decoration:line-through}
+    .expl-box{margin-top:8px;padding:9px 12px;background:var(--green-lt);border-left:3px solid var(--green);border-radius:4px;font-size:13px;color:var(--green);line-height:1.6}
+    .saving-note{font-size:13px;color:var(--muted);margin-top:12px}
+  </style>
+</head>
+<body>
+
+<div class="overlay" id="tab-overlay">
+  <div class="overlay-box">
+    <div class="ov-icon">⚠️</div>
+    <div class="ov-title">Tab switch detected!</div>
+    <div class="ov-msg" id="ov-msg">You left the exam window. This has been recorded.</div>
+    <div class="ov-warn" id="ov-warn">Warning 1 of 2 — next violation will auto-submit.</div>
+    <button class="btn-return" id="ov-btn" onclick="dismissWarning()">Return to Exam</button>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h2>Submit exam?</h2>
+    <p>You have answered <strong id="conf-ans">0</strong> of <strong id="conf-tot">0</strong> questions. Unanswered questions will be skipped.</p>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn" onclick="document.getElementById('confirm-overlay').classList.remove('show')">Go back</button>
+      <button class="btn btn-red" onclick="doSubmit()">Submit now</button>
+    </div>
+  </div>
+</div>
+
+<div id="exam-ui">
+  <header>
+    <div><div class="logo-text">Genius Academy</div><div class="logo-sub">NEET Exam — Proctored</div></div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="timer-box"><div class="timer-lbl">Time left</div><div class="timer-val" id="timer-val">--:--</div></div>
+      <span class="warn-chip" id="warn-chip">⚠ <span id="warn-txt">1 Warning</span></span>
+    </div>
+    <div style="font-size:13px;color:#94A3B8" id="student-chip">Loading…</div>
+  </header>
+  <div class="exam-wrap">
+    <div class="q-panel">
+      <div class="q-meta">
+        <span class="q-counter" id="q-counter">Q — of —</span>
+        <span class="subj-tag" id="q-subj"></span>
+        <span style="font-size:12px;color:var(--muted);margin-left:auto" id="q-diff"></span>
+      </div>
+      <div class="q-text" id="q-text">Loading…</div>
+      <div class="options" id="options"></div>
+      <div class="q-footer">
+        <button class="btn" onclick="prevQ()">← Prev</button>
+        <button class="btn" onclick="nextQ()">Next →</button>
+        <button class="btn btn-amber" id="mark-btn" onclick="toggleMark()">🔖 Mark for review</button>
+        <button class="btn" onclick="clearAns()">Clear</button>
+        <button class="btn btn-red" onclick="confirmSubmit()" style="margin-left:auto">✓ Submit exam</button>
+      </div>
+    </div>
+    <div class="sidebar">
+      <div class="side-card">
+        <div class="side-title">Progress</div>
+        <div class="stat-grid">
+          <div class="mini-stat"><div class="mini-val" id="s-ans" style="color:var(--teal)">0</div><div class="mini-lbl">Answered</div></div>
+          <div class="mini-stat"><div class="mini-val" id="s-mrk" style="color:var(--amber)">0</div><div class="mini-lbl">Marked</div></div>
+          <div class="mini-stat"><div class="mini-val" id="s-una" style="color:var(--muted)">0</div><div class="mini-lbl">Not done</div></div>
+          <div class="mini-stat"><div class="mini-val" id="s-tot">0</div><div class="mini-lbl">Total</div></div>
+        </div>
+      </div>
+      <div class="side-card">
+        <div class="side-title">Navigator</div>
+        <div class="legend">
+          <div class="leg-item"><div class="leg-dot" style="background:var(--teal)"></div>Answered</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--amber)"></div>Marked</div>
+          <div class="leg-item"><div class="leg-dot" style="background:var(--bg);border:1px solid var(--border)"></div>Not attempted</div>
+        </div>
+        <div class="nav-grid" id="nav-grid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="results-page">
+  <div class="result-hero">
+    <h2>🎯 Exam Complete — Genius Academy</h2>
+    <div class="score-big" id="r-score">—</div>
+    <div class="score-sub" id="r-sub"></div>
+  </div>
+  <div class="r-stats">
+    <div class="r-card c"><div class="r-val" id="r-c">0</div><div class="r-lbl">Correct</div></div>
+    <div class="r-card w"><div class="r-val" id="r-w">0</div><div class="r-lbl">Wrong</div></div>
+    <div class="r-card s"><div class="r-val" id="r-s">0</div><div class="r-lbl">Skipped</div></div>
+  </div>
+  <div class="review-section"><h3>Answer review</h3><div id="review-list"></div></div>
+  <div style="text-align:center;margin-top:22px;display:flex;gap:10px;justify-content:center">
+    <button class="btn btn-teal" onclick="window.location.href='login.html'">Back to portal</button>
+  </div>
+</div>
+
+<script type="module">
+  import { db } from './firebase-config.js';
+  import { collection, addDoc, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('keydown',e=>{
+    if(['F12','F5'].includes(e.key))e.preventDefault();
+    if((e.ctrlKey||e.metaKey)&&['c','v','u','s','a','p','i'].includes(e.key.toLowerCase()))e.preventDefault();
+  });
+
+  let session, questions=[], userAnswers={}, markedQs=new Set();
+  let currentIdx=0, timeLeft=0, timerInterval=null;
+  let tabWarnings=0, examActive=false, scheme='neet';
+  const MAX_WARN=2;
+
+  // ── Boot ──
+  const sessRaw = sessionStorage.getItem('ga_session');
+  if (!sessRaw) { window.location.href='login.html'; }
+  session = JSON.parse(sessRaw);
+  if (session.role !== 'student') { window.location.href='login.html'; }
+
+  document.getElementById('student-chip').textContent = '👤 ' + (session.name || session.username);
+
+  const payloadRaw = sessionStorage.getItem('ga_exam_payload');
+  if (!payloadRaw) {
+    document.getElementById('exam-ui').innerHTML=`<div style="display:flex;align-items:center;justify-content:center;height:80vh;flex-direction:column;gap:14px"><p style="font-size:16px;color:#C0392B">No active exam. Wait for your instructor to launch one.</p><button onclick="window.location.href='login.html'" style="padding:10px 20px;border-radius:8px;border:1px solid #E2E8F0;cursor:pointer;font-size:14px">Back to login</button></div>`;
+  } else {
+    sessionStorage.removeItem('ga_exam_payload');
+    const payload = JSON.parse(payloadRaw);
+    questions=payload.questions; timeLeft=payload.duration; scheme=payload.scheme;
+    document.getElementById('s-tot').textContent=questions.length;
+    examActive=true;
+    renderQ(); renderNav(); startTimer(); registerProctoring();
+  }
+
+  function startTimer(){
+    updateTimer();
+    timerInterval=setInterval(()=>{if(timeLeft<=0){clearInterval(timerInterval);doSubmit();return;}timeLeft--;updateTimer();},1000);
+  }
+  function updateTimer(){
+    const m=Math.floor(timeLeft/60),s=timeLeft%60;
+    const el=document.getElementById('timer-val');
+    el.textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+    el.className='timer-val'+(timeLeft<60?' danger':timeLeft<180?' warn':'');
+  }
+
+  function renderQ(){
+    const q=questions[currentIdx],sel=userAnswers[currentIdx];
+    document.getElementById('q-counter').textContent=`Question ${currentIdx+1} of ${questions.length}`;
+    const st=document.getElementById('q-subj');st.textContent=q.subject;st.className='subj-tag st-'+q.subject;
+    document.getElementById('q-diff').textContent=q.difficulty;
+    document.getElementById('q-text').textContent=q.text;
+    document.getElementById('options').innerHTML=['A','B','C','D'].map(k=>`<div class="option${sel===k?' selected':''}" onclick="selectAns('${k}')"><div class="opt-bubble">${k}</div><div class="opt-text">${q.options[k]}</div></div>`).join('');
+    const mb=document.getElementById('mark-btn');
+    mb.classList.toggle('active',markedQs.has(currentIdx));
+    mb.textContent=markedQs.has(currentIdx)?'🔖 Marked':'🔖 Mark for review';
+    renderNav();updateProgress();
+  }
+
+  function selectAns(k){if(!examActive)return;userAnswers[currentIdx]=k;renderQ();}
+  function clearAns(){delete userAnswers[currentIdx];renderQ();}
+  function toggleMark(){markedQs.has(currentIdx)?markedQs.delete(currentIdx):markedQs.add(currentIdx);renderQ();}
+  function prevQ(){if(currentIdx>0){currentIdx--;renderQ();}}
+  function nextQ(){if(currentIdx<questions.length-1){currentIdx++;renderQ();}}
+  function gotoQ(i){currentIdx=i;renderQ();}
+  window.prevQ=prevQ;window.nextQ=nextQ;window.gotoQ=gotoQ;
+  window.selectAns=selectAns;window.clearAns=clearAns;window.toggleMark=toggleMark;
+
+  function renderNav(){
+    document.getElementById('nav-grid').innerHTML=questions.map((_,i)=>{
+      let cls='nav-btn';
+      if(i===currentIdx)cls+=' current';
+      else if(markedQs.has(i))cls+=' marked';
+      else if(userAnswers[i]!==undefined)cls+=' answered';
+      return`<button class="${cls}" onclick="gotoQ(${i})">${i+1}</button>`;
+    }).join('');
+  }
+
+  function updateProgress(){
+    const ans=Object.keys(userAnswers).length;
+    document.getElementById('s-ans').textContent=ans;
+    document.getElementById('s-mrk').textContent=markedQs.size;
+    document.getElementById('s-una').textContent=questions.length-ans;
+  }
+
+  function registerProctoring(){
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&examActive)triggerWarning('You switched to another tab or minimised the window.');});
+    window.addEventListener('blur',()=>{if(examActive)triggerWarning('Focus left the exam window.');});
+  }
+
+  function triggerWarning(reason){
+    tabWarnings++;
+    document.getElementById('ov-msg').textContent=reason+' Violation recorded.';
+    const ovBtn=document.getElementById('ov-btn'),ovWarn=document.getElementById('ov-warn');
+    if(tabWarnings>=MAX_WARN){
+      ovWarn.textContent='Maximum warnings reached. Exam will be submitted now.';
+      ovBtn.textContent='View Results';ovBtn.onclick=()=>{document.getElementById('tab-overlay').classList.remove('show');doSubmit();};
+    }else{
+      const left=MAX_WARN-tabWarnings;
+      ovWarn.textContent=`Warning ${tabWarnings} of ${MAX_WARN} — ${left} warning${left>1?'s':''} left.`;
+      ovBtn.textContent='Return to Exam';ovBtn.onclick=dismissWarning;
+    }
+    document.getElementById('warn-chip').classList.add('show');
+    document.getElementById('warn-txt').textContent=tabWarnings+' Warning'+(tabWarnings>1?'s':'');
+    document.getElementById('tab-overlay').classList.add('show');
+  }
+
+  function dismissWarning(){document.getElementById('tab-overlay').classList.remove('show');if(tabWarnings>=MAX_WARN)doSubmit();}
+  window.dismissWarning=dismissWarning;
+
+  function confirmSubmit(){
+    document.getElementById('conf-ans').textContent=Object.keys(userAnswers).length;
+    document.getElementById('conf-tot').textContent=questions.length;
+    document.getElementById('confirm-overlay').classList.add('show');
+  }
+  window.confirmSubmit=confirmSubmit;
+
+  async function doSubmit(){
+    examActive=false;clearInterval(timerInterval);
+    document.getElementById('confirm-overlay').classList.remove('show');
+    document.getElementById('tab-overlay').classList.remove('show');
+
+    let correct=0,wrong=0,skip=0,score=0;
+    questions.forEach((q,i)=>{
+      const a=userAnswers[i];
+      if(!a)skip++;
+      else if(a===q.correct){correct++;score+=scheme==='neet'?4:1;}
+      else{wrong++;score+=scheme==='neet'?-1:0;}
+    });
+    const maxScore=scheme==='neet'?questions.length*4:questions.length;
+
+    // Save result to Firestore
+    try{
+      await addDoc(collection(db,'results'),{
+        username:session.username, studentName:session.name||session.username,
+        score,maxScore,correct,wrong,skip,tabWarnings,
+        questions:questions.length, scheme, ts:Date.now()
+      });
+      // Update student exam count + last score
+      await updateDoc(doc(db,'students',session.username),{
+        examCount:increment(1), lastScore:score, lastMaxScore:maxScore
+      });
+    }catch(e){console.warn('Could not save result to Firestore:',e.message);}
+
+    showResults(score,maxScore,correct,wrong,skip);
+  }
+  window.doSubmit=doSubmit;
+
+  function showResults(score,maxScore,correct,wrong,skip){
+    document.getElementById('exam-ui').style.display='none';
+    document.getElementById('results-page').style.display='block';
+    document.getElementById('r-score').textContent=score;
+    document.getElementById('r-sub').textContent=`out of ${maxScore} marks · accuracy ${Math.round(correct/questions.length*100)}%`;
+    document.getElementById('r-c').textContent=correct;
+    document.getElementById('r-w').textContent=wrong;
+    document.getElementById('r-s').textContent=skip;
+    document.getElementById('review-list').innerHTML=questions.map((q,i)=>{
+      const a=userAnswers[i];let sc,st;
+      if(!a){sc='rs-s';st='Skipped';}else if(a===q.correct){sc='rs-c';st='Correct';}else{sc='rs-w';st='Wrong';}
+      return`<div class="rev-item">
+        <span class="rev-status ${sc}">${st}</span>
+        <div class="rev-q">Q${i+1}. ${q.text}</div>
+        <div class="rev-opts">${['A','B','C','D'].map(k=>{let cls='rev-opt';if(k===q.correct)cls+=' correct';else if(k===a&&a!==q.correct)cls+=' wrong-u';return`<div class="${cls}"><b>${k}.</b> ${q.options[k]}${k===q.correct?' ✓':k===a&&a!==q.correct?' ✗':''}</div>`;}).join('')}</div>
+        ${q.explanation?`<div class="expl-box">💡 ${q.explanation}</div>`:''}
+      </div>`;
+    }).join('');
+  }
+</script>
+</body>
+</html>
