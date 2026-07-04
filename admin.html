@@ -142,7 +142,7 @@
     </div>
     <div class="form-grid">
       <div class="form-group"><label>Full name *</label><input type="text" id="s-name" placeholder="e.g. Arjun Sharma"/></div>
-      <div class="form-group"><label>Username * <span style="font-size:11px;color:var(--muted)">(unique, lowercase only)</span></label><input type="text" id="s-username" placeholder="e.g. arjun2024" autocomplete="off" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_.]/g,'')"/></div>
+      <div class="form-group"><label>Username * <span style="font-size:11px;color:var(--muted)">(unique, lowercase only)</span></label><input type="text" id="s-username" placeholder="e.g. arjun2024" autocomplete="new-password" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_.]/g,'')" value=""/>
       <div class="form-group"><label>Passkey * <span style="font-size:11px;color:var(--muted)">(student uses this to login)</span></label><input type="text" id="s-passkey" placeholder="e.g. neet@2024" autocomplete="off"/></div>
       <div class="form-group" style="display:flex;align-items:flex-end"><button class="btn btn-primary" style="width:100%" onclick="addStudent()" id="add-student-btn">+ Add Student</button></div>
     </div>
